@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Global News - Il Tuo Portale di Notizie</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Stile aggiuntivo per il gradiente e l'aspetto "fine" */
+        .header-bg {
+            background: linear-gradient(90deg, #1e40af 0%, #3b82f6 100%);
+        }
+        .modal {
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        .news-card {
+            transition: transform 0.2s;
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <header class="header-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-extrabold text-white tracking-tight">
+                📰 The Global News
+            </h1>
+            <nav class="flex items-center space-x-4">
+                <a href="#" class="text-white hover:text-blue-200 transition duration-150 ease-in-out">Home</a>
+                <a href="#" class="text-white hover:text-blue-200 transition duration-150 ease-in-out">Tecnologia</a>
+                <a href="#" class="text-white hover:text-blue-200 transition duration-150 ease-in-out">Economia</a>
+                
+                <button id="signup-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out">
+                    Sign Up
+                </button>
+                <button id="login-btn" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out">
+                    Sign In
+                </button>
+                <button id="logout-btn" class="hidden bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out">
+                    Logout
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-blue-500 pb-2">🔥 Ultime Notizie dal Mondo</h2>
+        
+        <div id="news-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <p id="loading-message" class="col-span-3 text-center text-gray-500">Caricamento notizie in corso...</p>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 The Global News. Design by Tailwind CSS.</p>
+        </div>
+    </footer>
+
+    <div id="loginModal" class="modal fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center opacity-0 invisible">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md transform scale-95 transition-all duration-300">
+            <h3 class="text-2xl font-bold mb-6 text-gray-800">Accedi (Sign In)</h3>
+            <p id="login-error" class="text-red-500 mb-4"></p>
+            
+            <input type="text" id="login-username" placeholder="Nome Utente/Email (admin)" class="w-full p-3 mb-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+            <input type="password" id="login-password" placeholder="Password (12345)" class="w-full p-3 mb-6 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+            
+            <button onclick="handleLogin()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg transition duration-150">
+                Sign In
+            </button>
+            <p class="mt-4 text-sm text-gray-600">Non hai un account? <a href="#" onclick="showSignup()" class="text-indigo-600 hover:underline font-semibold">Registrati (Sign Up)</a></p>
+        </div>
+    </div>
+    
+    <div id="signupModal" class="modal fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center opacity-0 invisible">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md transform scale-95 transition-all duration-300">
+            <h3 class="text-2xl font-bold mb-6 text-gray-800">Registrati (Sign Up)</h3>
+            <p id="signup-message" class="mb-4"></p>
+            
+            <input type="text" id="signup-username" placeholder="Scegli un Nome Utente" class="w-full p-3 mb-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="email" id="signup-email" placeholder="Email" class="w-full p-3 mb-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="password" id="signup-password" placeholder="Scegli una Password" class="w-full p-3 mb-6 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            
+            <button onclick="handleSignup()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition duration-150">
+                Sign Up
+            </button>
+            <p class="mt-4 text-sm text-gray-600">Hai già un account? <a href="#" onclick="showLogin()" class="text-green-600 hover:underline font-semibold">Accedi (Sign In)</a></p>
+        </div>
+    </div>
+
+    <script>
+        // *** DATI API RIMOSSI: ORA CARICHIAMO NOTIZIE STATICHE SCRIPTATE ***
+
+        // Dati di accesso di prova (simulati)
+        const TEST_USER = 'admin';
+        const TEST_PASS = '12345';
+
+        // Elementi DOM
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loginModal = document.getElementById('loginModal');
+        const signupModal = document.getElementById('signupModal');
+        const newsContainer = document.getElementById('news-container');
+        const loadingMessage = document.getElementById('loading-message');
+
+        // ----------------------------------------------------
+        // NOTIZIE STATICHE SCRIPTATE
+        // ----------------------------------------------------
+        const scriptedNews = [
+            {
+                title: "Il Futuro dell'Intelligenza Artificiale Generativa",
+                description: "Nuove scoperte nel campo dell'AI promettono di rivoluzionare l'industria creativa entro i prossimi cinque anni. Gli esperti mettono in guardia sui rischi etici.",
+                url: "#",
+                urlToImage: "https://images.unsplash.com/photo-1620712948614-722119131e50?q=80&w=400&h=250&auto=format&fit=crop",
+                source: { name: "Tecnologia Pro" }
+            },
+            {
+                title: "Borsa: Chiusura record per i mercati asiatici",
+                description: "Nonostante le incertezze globali, i principali indici di Tokyo e Shanghai hanno registrato guadagni significativi, spinti dal settore manifatturiero.",
+                url: "#",
+                urlToImage: "https://images.unsplash.com/photo-1590247656111-e633d45e45a5?q=80&w=400&h=250&auto=format&fit=crop",
+                source: { name: "Economia Oggi" }
+            },
+            {
+                title: "Clima: Summit straordinario sulle emissioni zero in Europa",
+                description: "I leader europei si riuniscono per discutere un nuovo piano di emergenza per accelerare la transizione energetica e raggiungere gli obiettivi di neutralità climatica.",
+                url: "#",
+                urlToImage: "https://images.unsplash.com/photo-1574717025807-ee244f762886?q=80&w=400&h=250&auto=format&fit=crop",
+                source: { name: "The Global News" }
+            },
+            {
+                title: "Sport: L'Italia vince il torneo di E-Sports internazionale",
+                description: "La squadra italiana di gaming trionfa inaspettatamente al campionato mondiale, portando a casa il prestigioso trofeo dopo una finale al cardiopalma.",
+                url: "#",
+                urlToImage: "https://images.unsplash.com/photo-1550439062-8e146cb6603a?q=80&w=400&h=250&auto=format&fit=crop",
+                source: { name: "Sport Italia" }
+            },
+            {
+                title: "Salute: Approvato il nuovo farmaco per le malattie rare",
+                description: "Un passo avanti cruciale per la ricerca medica: l'agenzia del farmaco ha dato il via libera al trattamento innovativo sviluppato in Svizzera.",
+                url: "#",
+                urlToImage: "https://images.unsplash.com/photo-1628126131495-a4f65c928421?q=80&w=400&h=250&auto=format&fit=crop",
+                source: { name: "Scienza & Vita" }
+            },
+            {
+                title: "Cultura: Scoperto un antico affresco romano a Pompei",
+                description: "Gli archeologi hanno riportato alla luce un'opera d'arte straordinaria, ben conservata, che offre nuove prospettive sulla vita quotidiana nell'antica Roma.",
+                url: "#",
+                urlToImage: "https://images.unsplash.com/photo-1549488344-934d402b8006?q=80&w=400&h=250&auto=format&fit=crop",
+                source: { name: "Arte & Storia" }
+            }
+        ];
+
+
+        // ----------------------------------------------------
+        // GESTIONE DEI MODALI (FINESTRA DI POPUP)
+        // ----------------------------------------------------
+
+        function showModal(modal) {
+            modal.classList.remove('opacity-0', 'invisible');
+            modal.querySelector('div')?.classList.remove('scale-95');
+        }
+
+        function hideModal(modal) {
+            modal.classList.add('opacity-0', 'invisible');
+            modal.querySelector('div')?.classList.add('scale-95');
+        }
+        
+        const showLogin = () => {
+            hideModal(signupModal);
+            showModal(loginModal);
+            document.getElementById('login-error').innerText = '';
+        };
+
+        const showSignup = () => {
+            hideModal(loginModal);
+            showModal(signupModal);
+            document.getElementById('signup-message').innerText = '';
+            document.getElementById('signup-message').style.color = 'green';
+        };
+
+        // Chiude i modali cliccando fuori dall'area del contenuto
+        window.onclick = function(event) {
+            if (event.target === loginModal) { hideModal(loginModal); }
+            if (event.target === signupModal) { hideModal(signupModal); }
+        };
+
+        // Assegna gli eventi ai pulsanti nell'header
+        loginBtn.onclick = showLogin;
+        signupBtn.onclick = showSignup;
+
+        // ----------------------------------------------------
+        // FUNZIONALITÀ SIGN IN / SIGN UP (SIMULATE E FUNZIONANTI A LIVELLO FRONTEND)
+        // ----------------------------------------------------
+
+        function handleLogin() {
+            const usernameInput = document.getElementById('login-username').value;
+            const passwordInput = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('login-error');
+
+            if (usernameInput === TEST_USER && passwordInput === TEST_PASS) {
+                // Login Riuscito (salvataggio dello stato in locale)
+                localStorage.setItem('isLoggedIn', 'true');
+                updateAuthButtons(true);
+                hideModal(loginModal);
+                alert('Accesso effettuato con successo! Benvenuto ' + TEST_USER + '!');
+            } else {
+                // Login Fallito
+                errorMsg.innerText = 'Credenziali non valide. Usa admin/12345.';
+            }
+        }
+
+        function handleSignup() {
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const email = document.getElementById('signup-email').value;
+            const message = document.getElementById('signup-message');
+
+            if (username && password && email) {
+                // Simulazione di registrazione riuscita
+                message.innerText = `Registrazione di ${username} completata! Ora puoi accedere.`;
+                message.style.color = 'green';
+                
+                // Pulisci i campi (simula l'invio al backend)
+                document.getElementById('signup-username').value = '';
+                document.getElementById('signup-password').value = '';
+                document.getElementById('signup-email').value = '';
+                
+                // Dopo un breve timeout, mostra la schermata di login
+                setTimeout(() => { showLogin(); }, 2000);
+            } else {
+                message.innerText = 'Per favore, compila tutti i campi.';
+                message.style.color = 'red';
+            }
+        }
+
+        logoutBtn.onclick = function() {
+            localStorage.removeItem('isLoggedIn');
+            updateAuthButtons(false);
+            alert('Logout effettuato con successo!');
+        }
+
+        // Aggiorna la visibilità dei pulsanti Sign In / Sign Up / Logout
+        function updateAuthButtons(isLoggedIn) {
+            if (isLoggedIn) {
+                loginBtn.classList.add('hidden');
+                signupBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                loginBtn.classList.remove('hidden');
+                signupBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        // ----------------------------------------------------
+        // CARICAMENTO NOTIZIE (USA DATI SCRIPTATI)
+        // ----------------------------------------------------
+        
+        function fetchNews() {
+            loadingMessage.classList.add('hidden');
+            
+            if (scriptedNews.length > 0) {
+                scriptedNews.forEach(article => {
+                    const card = createNewsCard(article);
+                    newsContainer.appendChild(card);
+                });
+            } else {
+                newsContainer.innerHTML = '<p class="col-span-3 text-center text-gray-500">Nessuna notizia trovata nei dati scriptati.</p>';
+            }
+        }
+
+        function createNewsCard(article) {
+            const card = document.createElement('div');
+            card.className = 'news-card bg-white rounded-xl shadow-lg overflow-hidden flex flex-col';
+            
+            // Usiamo un placeholder se l'immagine non è specificata
+            const imageUrl = article.urlToImage || 'https://via.placeholder.com/400x250?text=Immagine+Non+Disponibile';
+
+            card.innerHTML = `
+                <img class="w-full h-48 object-cover" src="${imageUrl}" alt="${article.title}">
+                <div class="p-6 flex flex-col flex-grow">
+                    <p class="text-sm font-semibold text-blue-600 mb-2">${article.source.name || 'Sconosciuto'}</p>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 flex-grow">${article.title}</h3>
+                    <p class="text-gray-700 mb-4">${article.description ? article.description.substring(0, 100) + '...' : 'Nessuna descrizione disponibile.'}</p>
+                    <a href="${article.url}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-semibold transition duration-150 flex items-center mt-auto">
+                        Leggi l'articolo completo 
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+            `;
+            return card;
+        }
+
+        // ----------------------------------------------------
+        // INIZIALIZZAZIONE
+        // ----------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Verifica stato di autenticazione
+            const loggedInStatus = localStorage.getItem('isLoggedIn') === 'true';
+            updateAuthButtons(loggedInStatus);
+
+            // 2. Carica le notizie (ora statiche)
+            fetchNews();
+        });
+    </script>
+</body>
+</html>
